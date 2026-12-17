@@ -11,6 +11,13 @@ use Illuminate\Http\RedirectResponse;
 
 class ReviewController extends Controller
 {
+    /**
+     * レビューを投稿する。
+     *
+     * @param  StoreReviewRequest  $request  検証済みの入力
+     * @param  Book  $book  対象の書籍
+     * @return RedirectResponse 書籍詳細へのリダイレクト
+     */
     public function store(StoreReviewRequest $request, Book $book): RedirectResponse
     {
         $book->reviews()->create($request->validated() + ['user_id' => $request->user()->id]);
@@ -18,6 +25,12 @@ class ReviewController extends Controller
         return redirect()->route('books.show', $book)->with('success', __('messages.review.created'));
     }
 
+    /**
+     * レビュー編集フォームを表示する（投稿者のみ）。
+     *
+     * @param  Review  $review  編集するレビュー
+     * @return View レビュー編集画面
+     */
     public function edit(Review $review): View
     {
         $this->authorize('update', $review);
@@ -27,6 +40,13 @@ class ReviewController extends Controller
         return view('reviews.edit', compact('review'));
     }
 
+    /**
+     * レビューを更新する（投稿者のみ）。
+     *
+     * @param  UpdateReviewRequest  $request  検証済みの入力
+     * @param  Review  $review  更新するレビュー
+     * @return RedirectResponse 書籍詳細へのリダイレクト
+     */
     public function update(UpdateReviewRequest $request, Review $review): RedirectResponse
     {
         $this->authorize('update', $review);
@@ -36,6 +56,12 @@ class ReviewController extends Controller
         return redirect()->route('books.show', $review->book_id)->with('success', __('messages.review.updated'));
     }
 
+    /**
+     * レビューを削除する（投稿者のみ）。いいねは外部キーの cascade で一緒に消える。
+     *
+     * @param  Review  $review  削除するレビュー
+     * @return RedirectResponse 書籍詳細へのリダイレクト
+     */
     public function destroy(Review $review): RedirectResponse
     {
         $this->authorize('delete', $review);

@@ -11,7 +11,7 @@ class BookSeeder extends Seeder
 {
     public function run(): void
     {
-        $user = User::first();
+        $users = User::all();
         $genreIds = Genre::pluck('id', 'name');
 
         $books = [
@@ -28,11 +28,13 @@ class BookSeeder extends Seeder
             ['コンテナ物語', 'マルク・レビンソン', '9784822251468', '2007-01-18', ['ビジネス', '歴史'], '一つの箱が世界経済をどう変えたのかを描く、コンテナ輸送の歴史と物流革命の物語。'],
         ];
 
-        foreach ($books as $index => [$title, $author, $isbn, $publishedDate, $genreNames, $description]) {
+        collect($books)->each(function (array $row, int $index) use ($users, $genreIds) {
+            [$title, $author, $isbn, $publishedDate, $genreNames, $description] = $row;
+
             $book = Book::firstOrCreate(
                 ['isbn' => $isbn],
                 [
-                    'user_id' => $user->id,
+                    'user_id' => $users->random()->id,
                     'title' => $title,
                     'author' => $author,
                     'published_date' => $publishedDate,
@@ -44,6 +46,6 @@ class BookSeeder extends Seeder
             $book->genres()->sync(
                 collect($genreNames)->map(fn (string $name) => $genreIds[$name])->all()
             );
-        }
+        });
     }
 }

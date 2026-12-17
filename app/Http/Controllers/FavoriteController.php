@@ -9,6 +9,12 @@ use Illuminate\Http\Request;
 
 class FavoriteController extends Controller
 {
+    /**
+     * ログインユーザーのお気に入り書籍を表示する。
+     *
+     * @param  Request  $request  リクエスト
+     * @return View お気に入り一覧画面
+     */
     public function index(Request $request): View
     {
         $books = $request->user()
@@ -21,6 +27,13 @@ class FavoriteController extends Controller
         return view('favorites.index', compact('books'));
     }
 
+    /**
+     * お気に入りの追加・解除を切り替える。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  Book  $book  対象の書籍
+     * @return RedirectResponse 元の画面へのリダイレクト
+     */
     public function toggle(Request $request, Book $book): RedirectResponse
     {
         $result = $request->user()->favoriteBooks()->toggle($book->id);

@@ -50,7 +50,6 @@ class StoreBookRequest extends FormRequest
             'isbn.required' => 'ISBNを入力してください。',
             'isbn.digits' => 'ISBNは13桁の数字で入力してください。',
             'isbn.unique' => 'このISBNは既に登録されています。',
-            'published_date.required' => '出版日を入力してください。',
             'published_date.date' => '出版日は正しい日付で入力してください。',
             'published_date.before_or_equal' => '出版日は今日以前の日付を入力してください。',
             'description.max' => '説明は'.config('bookshelf.books.description_max').'文字以内で入力してください。',
@@ -74,7 +73,7 @@ class StoreBookRequest extends FormRequest
      */
     protected function publishedDateRules(): array
     {
-        $rules = ['required', 'date'];
+        $rules = ['nullable', 'date'];
 
         if (! config('bookshelf.books.allow_future_published_date')) {
             $rules[] = 'before_or_equal:today';

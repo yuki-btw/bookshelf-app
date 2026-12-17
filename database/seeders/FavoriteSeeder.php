@@ -12,10 +12,8 @@ class FavoriteSeeder extends Seeder
     {
         $bookIds = Book::pluck('id');
 
-        foreach (User::all() as $user) {
-            $user->favoriteBooks()->syncWithoutDetaching(
-                $bookIds->random(rand(3, 5))->all()
-            );
-        }
+        User::all()->each(fn (User $user) => $user->favoriteBooks()->syncWithoutDetaching(
+            $bookIds->random(rand(3, 5))->all()
+        ));
     }
 }
