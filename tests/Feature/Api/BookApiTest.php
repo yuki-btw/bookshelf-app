@@ -7,6 +7,7 @@ use App\Models\Genre;
 use App\Models\Review;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 class BookApiTest extends TestCase
@@ -24,7 +25,6 @@ class BookApiTest extends TestCase
             'isbn' => '9784101010014',
             'published_date' => '2020-01-01',
             'genres' => [Genre::factory()->create()->id],
-            'user_id' => User::factory()->create()->id,
         ], $override);
     }
 
@@ -83,29 +83,32 @@ class BookApiTest extends TestCase
 
     public function test_store_creates_book(): void
     {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
         $input = $this->validInput();
 
         $this->postJson('/api/v1/books', $input)->assertCreated()->assertJsonPath('data.title', 'API書籍');
 
-        $this->assertDatabaseHas('books', ['isbn' => '9784101010014', 'user_id' => $input['user_id']]);
+        $this->assertDatabaseHas('books', ['isbn' => '9784101010014', 'user_id' => $user->id]);
         $this->assertDatabaseHas('book_genre', ['genre_id' => $input['genres'][0]]);
     }
 
     public function test_store_validation_returns_422(): void
     {
+        Sanctum::actingAs(User::factory()->create());
         Book::factory()->create(['isbn' => '9784101010014']);
 
         $this->postJson('/api/v1/books', $this->validInput())->assertStatus(422)
             ->assertJsonPath('errors.isbn.0', 'このISBNは既に登録されています。');
         $this->postJson('/api/v1/books', [])->assertStatus(422)
-            ->assertJsonValidationErrors(['title', 'author', 'isbn', 'genres', 'user_id']);
-        $this->postJson('/api/v1/books', $this->validInput(['isbn' => '9784101010021', 'user_id' => 9999]))->assertStatus(422)
-            ->assertJsonPath('errors.user_id.0', '指定された登録者は存在しません。');
+            ->assertJsonValidationErrors(['title', 'author', 'isbn', 'genres']);
     }
 
     public function test_update_changes_book(): void
     {
-        $book = Book::factory()->create();
+        $owner = User::factory()->create();
+        Sanctum::actingAs($owner);
+        $book = Book::factory()->for($owner)->create();
 
         $this->putJson('/api/v1/books/'.$book->id, $this->validInput(['title' => '更新', 'isbn' => $book->isbn]))
             ->assertOk()->assertJsonPath('data.title', '更新');
@@ -114,12 +117,16 @@ class BookApiTest extends TestCase
 
     public function test_update_missing_book_returns_404(): void
     {
+        Sanctum::actingAs(User::factory()->create());
+
         $this->putJson('/api/v1/books/9999', $this->validInput())->assertNotFound();
     }
 
     public function test_destroy_deletes_book(): void
     {
-        $book = Book::factory()->create();
+        $owner = User::factory()->create();
+        Sanctum::actingAs($owner);
+        $book = Book::factory()->for($owner)->create();
 
         $this->deleteJson('/api/v1/books/'.$book->id)->assertNoContent();
         $this->assertDatabaseMissing('books', ['id' => $book->id]);

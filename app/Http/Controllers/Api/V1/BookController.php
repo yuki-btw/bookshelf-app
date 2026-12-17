@@ -52,7 +52,7 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍を登録する。
+     * 書籍を登録する（Sanctum 認証必須。登録者はトークンのユーザー）。
      *
      * @param  StoreBookRequest  $request  検証済みの入力
      * @return JsonResponse 201 と登録した書籍
@@ -60,7 +60,7 @@ class BookController extends Controller
     public function store(StoreBookRequest $request): JsonResponse
     {
         $book = DB::transaction(function () use ($request) {
-            $book = Book::create($request->safe()->except('genres'));
+            $book = $request->user()->books()->create($request->safe()->except('genres'));
             $book->genres()->sync($request->validated('genres'));
 
             return $book;
@@ -72,7 +72,7 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍を更新する。
+     * 書籍を更新する（Sanctum 認証＋登録者本人のみ）。
      *
      * @param  UpdateBookRequest  $request  検証済みの入力
      * @param  Book  $book  更新する書籍
@@ -80,6 +80,8 @@ class BookController extends Controller
      */
     public function update(UpdateBookRequest $request, Book $book): BookResource
     {
+        $this->authorize('update', $book);
+
         DB::transaction(function () use ($request, $book) {
             $book->update($request->safe()->except('genres'));
             $book->genres()->sync($request->validated('genres'));
@@ -89,13 +91,15 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍を削除する。
+     * 書籍を削除する（Sanctum 認証＋登録者本人のみ）。
      *
      * @param  Book  $book  削除する書籍
      * @return JsonResponse 204
      */
     public function destroy(Book $book): JsonResponse
     {
+        $this->authorize('delete', $book);
+
         DB::transaction(function () use ($book) {
             $book->genres()->detach();
             $book->delete();
