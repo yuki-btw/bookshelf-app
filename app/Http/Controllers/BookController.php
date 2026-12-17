@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\SearchBookRequest;
 use App\Http\Requests\StoreBookRequest;
 use App\Http\Requests\UpdateBookRequest;
 use App\Models\Book;
 use App\Models\Genre;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,19 +16,31 @@ use Illuminate\Support\Facades\DB;
 class BookController extends Controller
 {
     /**
-     * 書籍一覧を表示する（新しい順、10件ごとのページネーション）。
+     * 書籍一覧を表示する。キーワード・ジャンル・並び順に対応し、条件はページ送りでも維持する。
      *
+     * @param  SearchBookRequest  $request  検索条件
      * @return View 書籍一覧画面
      */
-    public function index(): View
+    public function index(SearchBookRequest $request): View
     {
-        $books = Book::with('genres')
-            ->withAvg('reviews', 'rating')
-            ->latest()
-            ->latest('id')
-            ->paginate(config('bookshelf.per_page'));
+        $keyword = $request->keyword();
+        $genreId = $request->genreId();
 
-        return view('books.index', compact('books'));
+        $query = Book::with('genres')
+            ->withAvg('reviews', 'rating')
+            ->when($keyword, fn ($query) => $query->where(function ($query) use ($keyword) {
+                $query->where('title', 'like', "%{$keyword}%")
+                    ->orWhere('author', 'like', "%{$keyword}%");
+            }))
+            ->when($genreId, fn ($query) => $query->whereHas('genres', fn ($query) => $query->where('genres.id', $genreId)));
+
+        $books = $this->applySort($query, $request->sortKey())
+            ->paginate(config('bookshelf.per_page'))
+            ->withQueryString();
+
+        $genres = Genre::orderBy('name')->get();
+
+        return view('books.index', compact('books', 'genres'));
     }
 
     /**
@@ -127,5 +141,22 @@ class BookController extends Controller
         });
 
         return redirect()->route('books.index')->with('success', __('messages.book.deleted'));
+    }
+
+    /**
+     * 並び順を適用する。評価順ではレビューのない書籍を最後にする。
+     *
+     * @param  Builder<Book>  $query  書籍のクエリ
+     * @param  string  $sort  並び順の指定値
+     * @return Builder<Book>
+     */
+    private function applySort(Builder $query, string $sort): Builder
+    {
+        return match ($sort) {
+            'oldest' => $query->oldest()->oldest('id'),
+            'title' => $query->orderBy('title')->orderBy('id'),
+            'rating' => $query->orderByRaw('reviews_avg_rating IS NULL')->orderByDesc('reviews_avg_rating')->orderBy('id'),
+            default => $query->latest()->latest('id'),
+        };
     }
 }
