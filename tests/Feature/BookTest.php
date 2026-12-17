@@ -68,9 +68,18 @@ class BookTest extends TestCase
                 'title' => 'タイトルを入力してください。',
                 'author' => '著者名を入力してください。',
                 'isbn' => 'ISBNを入力してください。',
-                'published_date' => '出版日を入力してください。',
                 'genres' => 'ジャンルを1つ以上選択してください。',
             ]);
+    }
+
+    public function test_published_date_is_optional(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('books.store'), $this->validInput(['published_date' => null]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('books', ['isbn' => '9784101010014', 'published_date' => null]);
     }
 
     public function test_store_rejects_invalid_values(): void

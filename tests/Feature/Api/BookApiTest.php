@@ -98,7 +98,7 @@ class BookApiTest extends TestCase
         $this->postJson('/api/v1/books', $this->validInput())->assertStatus(422)
             ->assertJsonPath('errors.isbn.0', 'このISBNは既に登録されています。');
         $this->postJson('/api/v1/books', [])->assertStatus(422)
-            ->assertJsonValidationErrors(['title', 'author', 'isbn', 'published_date', 'genres', 'user_id']);
+            ->assertJsonValidationErrors(['title', 'author', 'isbn', 'genres', 'user_id']);
         $this->postJson('/api/v1/books', $this->validInput(['isbn' => '9784101010021', 'user_id' => 9999]))->assertStatus(422)
             ->assertJsonPath('errors.user_id.0', '指定された登録者は存在しません。');
     }

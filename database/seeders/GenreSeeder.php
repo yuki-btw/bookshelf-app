@@ -9,10 +9,6 @@ class GenreSeeder extends Seeder
 {
     public function run(): void
     {
-        $names = ['小説', 'ビジネス', '技術書', '自己啓発', 'エッセイ', '歴史', '科学', '芸術', '料理', '旅行'];
-
-        foreach ($names as $name) {
-            Genre::firstOrCreate(['name' => $name]);
-        }
+        collect(['小説', 'ビジネス', '技術書', '自己啓発', 'エッセイ', '歴史', '科学', '芸術', '料理', '旅行'])->each(fn (string $name) => Genre::firstOrCreate(['name' => $name]));
     }
 }

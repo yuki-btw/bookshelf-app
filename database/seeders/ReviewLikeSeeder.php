@@ -12,12 +12,12 @@ class ReviewLikeSeeder extends Seeder
     {
         $users = User::all();
 
-        foreach (Review::all() as $review) {
+        Review::all()->each(function (Review $review) use ($users) {
             $candidates = $users->where('id', '!=', $review->user_id)->pluck('id');
 
             $review->likedByUsers()->syncWithoutDetaching(
                 $candidates->shuffle()->take(rand(0, 3))->all()
             );
-        }
+        });
     }
 }

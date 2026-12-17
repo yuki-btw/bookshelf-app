@@ -8,6 +8,13 @@ use Illuminate\Http\Request;
 
 class ReviewLikeController extends Controller
 {
+    /**
+     * レビューへのいいねを切り替える。設定で自分のレビューへのいいねを禁止できる。
+     *
+     * @param  Request  $request  リクエスト
+     * @param  Review  $review  対象のレビュー
+     * @return RedirectResponse 元の画面へのリダイレクト
+     */
     public function __invoke(Request $request, Review $review): RedirectResponse
     {
         $user = $request->user();

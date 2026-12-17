@@ -10,6 +10,11 @@ use Illuminate\Http\RedirectResponse;
 
 class GenreController extends Controller
 {
+    /**
+     * ジャンル一覧を書籍数つきで表示する。
+     *
+     * @return View ジャンル一覧画面
+     */
     public function index(): View
     {
         $genres = Genre::withCount('books')->orderBy('id')->get();
@@ -22,6 +27,12 @@ class GenreController extends Controller
         return view('genres.create');
     }
 
+    /**
+     * ジャンルを登録する。
+     *
+     * @param  StoreGenreRequest  $request  検証済みの入力
+     * @return RedirectResponse ジャンル一覧へのリダイレクト
+     */
     public function store(StoreGenreRequest $request): RedirectResponse
     {
         Genre::create($request->validated());
@@ -29,6 +40,12 @@ class GenreController extends Controller
         return redirect()->route('genres.index')->with('success', __('messages.genre.created'));
     }
 
+    /**
+     * ジャンルに紐づく書籍を表示する。
+     *
+     * @param  Genre  $genre  対象のジャンル
+     * @return View ジャンル詳細画面
+     */
     public function show(Genre $genre): View
     {
         $books = $genre->books()
@@ -44,6 +61,13 @@ class GenreController extends Controller
         return view('genres.edit', compact('genre'));
     }
 
+    /**
+     * ジャンル名を更新する。
+     *
+     * @param  UpdateGenreRequest  $request  検証済みの入力
+     * @param  Genre  $genre  更新するジャンル
+     * @return RedirectResponse ジャンル一覧へのリダイレクト
+     */
     public function update(UpdateGenreRequest $request, Genre $genre): RedirectResponse
     {
         $genre->update($request->validated());
@@ -51,6 +75,12 @@ class GenreController extends Controller
         return redirect()->route('genres.index')->with('success', __('messages.genre.updated'));
     }
 
+    /**
+     * ジャンルを削除する。書籍が紐付いている場合は削除せずエラーを返す。
+     *
+     * @param  Genre  $genre  削除するジャンル
+     * @return RedirectResponse ジャンル一覧へのリダイレクト
+     */
     public function destroy(Genre $genre): RedirectResponse
     {
         if ($genre->books()->exists()) {

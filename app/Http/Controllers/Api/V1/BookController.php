@@ -14,6 +14,12 @@ use Illuminate\Support\Facades\DB;
 
 class BookController extends Controller
 {
+    /**
+     * 書籍一覧を JSON で返す（検索・ジャンル絞り込み・ページネーション対応）。
+     *
+     * @param  IndexBookRequest  $request  検証済みのクエリ
+     * @return AnonymousResourceCollection 書籍の一覧
+     */
     public function index(IndexBookRequest $request): AnonymousResourceCollection
     {
         $keyword = $request->validated('keyword');
@@ -34,11 +40,23 @@ class BookController extends Controller
         return BookResource::collection($books);
     }
 
+    /**
+     * 書籍詳細（ジャンル・レビュー込み）を JSON で返す。
+     *
+     * @param  Book  $book  対象の書籍
+     * @return BookResource 書籍の詳細
+     */
     public function show(Book $book): BookResource
     {
         return new BookResource($this->loadDetails($book));
     }
 
+    /**
+     * 書籍を登録する。
+     *
+     * @param  StoreBookRequest  $request  検証済みの入力
+     * @return JsonResponse 201 と登録した書籍
+     */
     public function store(StoreBookRequest $request): JsonResponse
     {
         $book = DB::transaction(function () use ($request) {
@@ -53,6 +71,13 @@ class BookController extends Controller
             ->setStatusCode(201);
     }
 
+    /**
+     * 書籍を更新する。
+     *
+     * @param  UpdateBookRequest  $request  検証済みの入力
+     * @param  Book  $book  更新する書籍
+     * @return BookResource 更新後の書籍
+     */
     public function update(UpdateBookRequest $request, Book $book): BookResource
     {
         DB::transaction(function () use ($request, $book) {
@@ -63,6 +88,12 @@ class BookController extends Controller
         return new BookResource($this->loadDetails($book));
     }
 
+    /**
+     * 書籍を削除する。
+     *
+     * @param  Book  $book  削除する書籍
+     * @return JsonResponse 204
+     */
     public function destroy(Book $book): JsonResponse
     {
         DB::transaction(function () use ($book) {

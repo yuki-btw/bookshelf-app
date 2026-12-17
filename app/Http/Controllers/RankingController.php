@@ -7,6 +7,11 @@ use Illuminate\Contracts\View\View;
 
 class RankingController extends Controller
 {
+    /**
+     * 平均評価の高い順に書籍ランキングを表示する。
+     *
+     * @return View ランキング画面
+     */
     public function __invoke(): View
     {
         $rankedBooks = Book::has('reviews', '>=', config('bookshelf.ranking.min_reviews'))
