@@ -15,23 +15,25 @@ class ReviewSeeder extends Seeder
         $books = Book::orderBy('id')->get();
 
         $comments = [
-            3 => '普通に楽しめました。',
-            4 => '読みやすくて面白かったです。',
-            5 => '何度でも読み返したくなる一冊です。',
+            3 => ['普通でした。', '可もなく不可もなく。', '期待したほどではなかった。'],
+            4 => ['とても参考になりました。', '読みやすくておすすめです。', '期待通りの内容でした。'],
+            5 => ['素晴らしい本でした！', '人生が変わりました。', '何度も読み返しています。'],
         ];
 
-        // 32件：10冊に3件ずつ＋1冊に2件
-        foreach ($books as $bookIndex => $book) {
-            $count = $bookIndex === $books->count() - 1 ? 2 : 3;
+        // 5人が11冊にレビュー。各書籍2〜4件、合計32件（3件×10冊＋2件×1冊）
+        $reviewCounts = [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 2];
 
-            for ($offset = 0; $offset < $count; $offset++) {
+        foreach ($books as $bookIndex => $book) {
+            for ($offset = 0; $offset < $reviewCounts[$bookIndex]; $offset++) {
                 $user = $users[($bookIndex + $offset) % $users->count()];
                 $rating = 3 + (($bookIndex + $offset) % 3);
 
-                Review::firstOrCreate(
-                    ['user_id' => $user->id, 'book_id' => $book->id],
-                    ['rating' => $rating, 'comment' => $comments[$rating]]
-                );
+                Review::create([
+                    'user_id' => $user->id,
+                    'book_id' => $book->id,
+                    'rating' => $rating,
+                    'comment' => $comments[$rating][($bookIndex + $offset) % 3],
+                ]);
             }
         }
     }
