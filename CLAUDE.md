@@ -14,8 +14,9 @@ COACHTECH 新模擬案件「Bookshelf」。要件シート（全13シート）�
 
 | 項目 | 内容 |
 |---|---|
-| 言語/FW | PHP 8.2 / Laravel 10（`laravel/laravel:^10.0`、プロジェクト名 `bookshelf-app`） |
-| DB | MySQL 8.0（Sail） |
+| 言語/FW | Laravel 10（`laravel/laravel:^10.0`、プロジェクト名 `bookshelf-app`）。シート3は「PHP: 8.5」、作成手順は laravelsail/php82-composer。Sail の PHP は `sail:install` が作る既定のまま使う |
+| DB | シート3は「MySQL 8.4」（README の例は 8.0）。`sail:install --with=mysql` の既定イメージのまま使い、README には実際のバージョンを書く |
+| 日本語化 | `config/app.php` の locale を `ja`、`lang/ja/` に手で配置。**laravel-lang/ 系パッケージは導入禁止**（要件シート明記） |
 | 認証 | Laravel Fortify（Breeze/Jetstream 禁止） |
 | ★API認証 | Laravel Sanctum（Bearer トークン） |
 | フロント | Vite / Tailwind CSS ^3.4.0 / @tailwindcss/forms / Alpine.js |
@@ -57,8 +58,8 @@ sail npm install -D tailwindcss@^3.4.0 @tailwindcss/forms postcss autoprefixer &
 # 提供 Blade の resources/ を上書きコピー → sail npm run build
 sail artisan migrate:fresh --seed
 ```
-- `.env`：`APP_LOCALE` 相当として `config/app.php` の `locale` を `ja`、`timezone` を `Asia/Tokyo`
-- phpMyAdmin を compose.yaml に追加（ポート 8080）
+- `.env`：`DB_DATABASE=laravel`（要件シートどおり）。`APP_LOCALE` 相当として `config/app.php` の `locale` を `ja`、`timezone` を `Asia/Tokyo`
+- phpMyAdmin を compose.yaml に追加（ポート 8080、変数名は `FORWARD_PHPMYADMIN_PORT`）
 - `lang/ja/validation.php`・`lang/ja.json` を用意（FormRequest の messages() が主。Fortify 側の文言用）
 
 ---
@@ -232,7 +233,7 @@ Blade が使う名前に合わせること：`favoriteBooks` `likedReviews` `lik
 
 | 画面 | Controller が渡す変数 | 仕様 |
 |---|---|---|
-| books/index | `$books`（paginate 10, `with('genres')`, `withAvg('reviews','rating')`）, ★`$genres` | 基本：`latest()`。★`keyword`（title / author 部分一致）・`genre`（genre_id）・`sort`（newest＝既定 / oldest / title 昇順 / rating 降順・レビュー無しは最後 `orderByRaw('reviews_avg_rating IS NULL')`）。`->withQueryString()` で条件維持 |
+| books/index | `$books`（paginate 10, `with('genres')`, `withAvg('reviews','rating')`）, ★`$genres` | 基本：`latest()`。★`keyword`（title / author 部分一致）・`genre`（genre_id）・`sort`（要件シートは latest、Blade の option 値は newest → 両方を「新しい順」として受け付ける。既定 / oldest / title 昇順 / rating 降順・レビュー無しは最後 `orderByRaw('reviews_avg_rating IS NULL')`）。`->withQueryString()` で条件維持 |
 | books/show | `$book`（`load(['genres','reviews.user','reviews.likedByUsers'])`） | ログインユーザーは `favoriteBooks`/`likedReviews` を eager load して N+1 回避 |
 | books/create・edit | `$genres`（全件 name 順）, edit は `$book`, `$bookGenreIds` | |
 | reviews/edit | `$review`（`load('book')`） | |
@@ -368,7 +369,7 @@ $stats = [
 
 ## 11. Seeder（基本）・テスト
 
-Seeder は要件シートの値をそのまま使う（UserSeeder 5人・password は Hash::make／GenreSeeder 10件／BookSeeder 11冊・image_url `https://placehold.co/200x300/e2e8f0/475569?text={番号}`／ReviewSeeder 32件 rating 3〜5／FavoriteSeeder 各3〜5冊／ReviewLikeSeeder 各レビュー0〜3人・自分以外。firstOrCreate・sync・syncWithoutDetaching の指定を守る）。★BookSeeder は登録者ランダム、★ReviewSeeder は rating 1〜5・評価別コメント・件数 rand(2,4)。
+Seeder は要件シート（シート9）の値をそのまま使う。ユーザー＝山田太郎・鈴木花子・田中一郎・佐藤美咲・高橋健太（yamada/suzuki/tanaka/sato/takahashi@example.com）、ジャンル＝小説・ビジネス・技術書・自己啓発・エッセイ・歴史・科学・芸術・料理・旅行、書籍11冊は登録者を `User::first()`、BookSeeder は firstOrCreate＋`genres()->sync()`、ReviewSeeder は `create`（各書籍2〜4件・計32件）。（UserSeeder 5人・password は Hash::make／GenreSeeder 10件／BookSeeder 11冊・image_url `https://placehold.co/200x300/e2e8f0/475569?text={番号}`／ReviewSeeder 32件 rating 3〜5／FavoriteSeeder 各3〜5冊／ReviewLikeSeeder 各レビュー0〜3人・自分以外。firstOrCreate・sync・syncWithoutDetaching の指定を守る）。★BookSeeder は登録者ランダム、★ReviewSeeder は rating 1〜5・評価別コメント・件数 rand(2,4)。
 
 テスト（`tests/Unit`・`tests/Feature`、`RefreshDatabase`、Factory 使用）
 | カテゴリ | 主なケース |
