@@ -1,0 +1,47 @@
+<?php
+
+return [
+    'accepted' => ':attributeを承認してください。',
+    'array' => ':attributeは配列で指定してください。',
+    'before_or_equal' => ':attributeは:date以前の日付を指定してください。',
+    'after_or_equal' => ':attributeは:date以降の日付を指定してください。',
+    'between' => [
+        'numeric' => ':attributeは:min〜:maxの範囲で指定してください。',
+        'string' => ':attributeは:min〜:max文字で入力してください。',
+    ],
+    'confirmed' => ':attributeと確認用の入力が一致しません。',
+    'date' => ':attributeは正しい日付で入力してください。',
+    'digits' => ':attributeは:digits桁の数字で入力してください。',
+    'email' => ':attributeはメール形式で入力してください。',
+    'exists' => '選択された:attributeが存在しません。',
+    'integer' => ':attributeは整数で入力してください。',
+    'max' => [
+        'numeric' => ':attributeは:max以下で入力してください。',
+        'string' => ':attributeは:max文字以内で入力してください。',
+        'array' => ':attributeは:max個以下で指定してください。',
+    ],
+    'min' => [
+        'numeric' => ':attributeは:min以上で入力してください。',
+        'string' => ':attributeは:min文字以上で入力してください。',
+        'array' => ':attributeは:min個以上で指定してください。',
+    ],
+    'required' => ':attributeを入力してください。',
+    'string' => ':attributeは文字列で入力してください。',
+    'unique' => 'この:attributeは既に登録されています。',
+    'url' => ':attributeは正しいURL形式で入力してください。',
+    'custom' => [],
+    'attributes' => [
+        'name' => 'お名前',
+        'email' => 'メールアドレス',
+        'password' => 'パスワード',
+        'title' => 'タイトル',
+        'author' => '著者名',
+        'isbn' => 'ISBN',
+        'published_date' => '出版日',
+        'description' => '説明',
+        'image_url' => '画像URL',
+        'genres' => 'ジャンル',
+        'rating' => '評価',
+        'comment' => 'コメント',
+    ],
+];
