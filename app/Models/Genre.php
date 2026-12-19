@@ -12,6 +12,9 @@ class Genre extends Model
 
     protected $fillable = ['name'];
 
+    /**
+     * このジャンルに属する書籍。
+     */
     public function books(): BelongsToMany
     {
         return $this->belongsToMany(Book::class)->withTimestamps();

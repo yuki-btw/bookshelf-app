@@ -105,4 +105,13 @@ class BookSearchTest extends TestCase
     {
         $this->get('/books?keyword=zzz')->assertOk()->assertSee('書籍が見つかりませんでした。');
     }
+
+    public function test_like_wildcards_in_keyword_are_treated_as_plain_text(): void
+    {
+        $literal = Book::factory()->create(['title' => '100%の本']);
+        Book::factory()->create(['title' => '別の本']);
+
+        $this->assertSame([$literal->id], $this->listedIds('?keyword='.urlencode('%'))->all());
+        $this->assertSame([], $this->listedIds('?keyword='.urlencode('_'))->all());
+    }
 }

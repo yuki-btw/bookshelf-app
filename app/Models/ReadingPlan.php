@@ -35,11 +35,17 @@ class ReadingPlan extends Model
         'expired_at' => 'datetime',
     ];
 
+    /**
+     * 計画の所有者。
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * 計画の対象の書籍。
+     */
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class);
