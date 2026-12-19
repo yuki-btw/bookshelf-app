@@ -22,16 +22,25 @@ class Review extends Model
         'rating' => 'integer',
     ];
 
+    /**
+     * レビューの投稿者。
+     */
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
+    /**
+     * レビューの対象の書籍。
+     */
     public function book(): BelongsTo
     {
         return $this->belongsTo(Book::class);
     }
 
+    /**
+     * このレビューにいいねしたユーザー。
+     */
     public function likedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'review_likes')->withTimestamps();

@@ -28,11 +28,8 @@ class BookController extends Controller
         $books = Book::with(['genres', 'user'])
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
-            ->when($keyword, fn ($query) => $query->where(function ($query) use ($keyword) {
-                $query->where('title', 'like', "%{$keyword}%")
-                    ->orWhere('author', 'like', "%{$keyword}%");
-            }))
-            ->when($genreId, fn ($query) => $query->whereHas('genres', fn ($query) => $query->where('genres.id', $genreId)))
+            ->keyword($keyword)
+            ->inGenre($genreId ? (int) $genreId : null)
             ->latest()
             ->latest('id')
             ->paginate($request->validated('per_page') ?? config('bookshelf.api.per_page'));

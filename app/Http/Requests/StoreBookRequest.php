@@ -31,7 +31,7 @@ class StoreBookRequest extends FormRequest
             'isbn' => ['required', 'digits:13', $this->isbnUniqueRule()],
             'published_date' => $this->publishedDateRules(),
             'description' => ['nullable', 'string', 'max:'.config('bookshelf.books.description_max')],
-            'image_url' => ['nullable', 'url', 'max:2048'],
+            'image_url' => ['nullable', 'url:http,https', 'max:2048'],
             'genres' => ['required', 'array', 'min:1'],
             'genres.*' => ['integer', 'exists:genres,id'],
         ];

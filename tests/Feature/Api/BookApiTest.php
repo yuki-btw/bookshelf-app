@@ -131,4 +131,12 @@ class BookApiTest extends TestCase
         $this->deleteJson('/api/v1/books/'.$book->id)->assertNoContent();
         $this->assertDatabaseMissing('books', ['id' => $book->id]);
     }
+
+    public function test_keyword_wildcards_are_escaped(): void
+    {
+        Book::factory()->create(['title' => '100%の本']);
+        Book::factory()->create(['title' => '別の本']);
+
+        $this->getJson('/api/v1/books?keyword='.urlencode('%'))->assertJsonCount(1, 'data');
+    }
 }

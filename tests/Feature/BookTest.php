@@ -181,4 +181,16 @@ class BookTest extends TestCase
         $this->actingAs($other)->delete(route('books.destroy', $book))->assertForbidden();
         $this->assertDatabaseHas('books', ['id' => $book->id]);
     }
+
+    public function test_image_url_only_accepts_http_and_https(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('books.store'), $this->validInput(['image_url' => 'ftp://example.com/a.png']))
+            ->assertSessionHasErrors(['image_url' => '画像URLは正しいURL形式で入力してください。']);
+        $this->actingAs($user)->post(route('books.store'), $this->validInput(['image_url' => 'javascript:alert(1)']))
+            ->assertSessionHasErrors('image_url');
+        $this->actingAs($user)->post(route('books.store'), $this->validInput(['image_url' => 'https://example.com/a.png']))
+            ->assertSessionHasNoErrors();
+    }
 }

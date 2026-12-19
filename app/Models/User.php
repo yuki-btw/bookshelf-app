@@ -45,26 +45,41 @@ class User extends Authenticatable
         'password' => 'hashed',
     ];
 
+    /**
+     * このユーザーが登録した書籍。
+     */
     public function books(): HasMany
     {
         return $this->hasMany(Book::class);
     }
 
+    /**
+     * このユーザーが投稿したレビュー。
+     */
     public function reviews(): HasMany
     {
         return $this->hasMany(Review::class);
     }
 
+    /**
+     * お気に入りに登録した書籍。
+     */
     public function favoriteBooks(): BelongsToMany
     {
         return $this->belongsToMany(Book::class, 'favorites')->withTimestamps();
     }
 
+    /**
+     * いいねしたレビュー。
+     */
     public function likedReviews(): BelongsToMany
     {
         return $this->belongsToMany(Review::class, 'review_likes')->withTimestamps();
     }
 
+    /**
+     * このユーザーの読書計画。
+     */
     public function readingPlans(): HasMany
     {
         return $this->hasMany(ReadingPlan::class);
