@@ -92,7 +92,7 @@ sail artisan migrate:fresh --seed
 | 佐藤美咲 | sato@example.com | password |
 | 高橋健太 | takahashi@example.com | password |
 
-- 書籍 11 冊はすべて山田太郎の登録です（編集・削除の確認は山田太郎、403 の確認は鈴木花子でログインします）。
+- 書籍 11 冊の登録者はランダムです。書籍詳細に「編集」「削除」ボタンが出るアカウントが、その書籍の登録者です（別のアカウントでは 403 になります）。
 - 読書計画は山田太郎に 5 件、鈴木花子に 1 件（ID 6。山田太郎で `/reading-plans/6/edit` を開くと 403）投入されます。
 
 ## テスト・コード整形
@@ -190,15 +190,17 @@ curl -X POST http://localhost/api/v1/books \
   -d "title=APIから登録した本" -d "author=著者名" -d "isbn=9784000000001" \
   -d "published_date=2024-01-01" -d "genres[]=1"
 
-# 更新（登録者本人のみ。書籍 ID 1 は山田太郎の登録）
-curl -X PUT http://localhost/api/v1/books/1 \
+# 更新（登録者本人のみ。上で登録した書籍 ID 12 の例）
+curl -X PUT http://localhost/api/v1/books/12 \
   -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
-  -d "title=更新後のタイトル" -d "author=夏目漱石" -d "isbn=9784101010014" \
-  -d "published_date=1905-01-01" -d "genres[]=1"
+  -d "title=更新後のタイトル" -d "author=著者名" -d "isbn=9784000000001" \
+  -d "published_date=2024-01-01" -d "genres[]=1"
 
-# 削除（登録者本人のみ）
+# 削除（登録者本人のみ。成功すると 204）
 curl -X DELETE http://localhost/api/v1/books/12 \
   -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" -i
+
+# 他人が登録した書籍を更新・削除しようとすると 403 になります
 ```
 
 登録者は、リクエストの値ではなくトークンの持ち主になります。
